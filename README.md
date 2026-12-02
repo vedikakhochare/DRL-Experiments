@@ -203,3 +203,493 @@ plt.show()
 
 print("\nExperiment Completed Successfully!")
 
+
+# Exp 05 -  RNN USING LSTM FOR MULTICLASS TEXT CLASSIFICATION
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+import numpy as np
+import matplotlib.pyplot as plt
+
+print("Libraries Imported Successfully!")
+
+num_words = 10000
+max_length = 200
+
+(x_train, y_train), (x_test, y_test) = keras.datasets.reuters.load_data(
+    num_words=num_words
+)
+
+print("\nTraining samples :", len(x_train))
+print("Testing samples  :", len(x_test))
+print("Number of classes:", 46)
+
+print("\nAll Reuters Classes:")
+
+for i in range(46):
+    print("Class:", i)
+
+x_train = keras.utils.pad_sequences(
+    x_train,
+    maxlen=max_length,
+    padding="post",
+    truncating="post"
+)
+
+x_test = keras.utils.pad_sequences(
+    x_test,
+    maxlen=max_length,
+    padding="post",
+    truncating="post"
+)
+
+print("\nTraining data shape:", x_train.shape)
+print("Testing data shape :", x_test.shape)
+
+model = keras.Sequential([
+
+    layers.Input(shape=(max_length,)),
+
+    layers.Embedding(
+        input_dim=num_words,
+        output_dim=128
+    ),
+
+    layers.LSTM(128),
+
+    layers.Dropout(0.5),
+
+    layers.Dense(64, activation="relu"),
+
+    layers.Dense(46, activation="softmax")
+])
+
+print("\nMODEL SUMMARY")
+model.summary()
+
+model.compile(
+    optimizer="adam",
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+print("\nModel Compiled Successfully!")
+
+print("\nTRAINING LSTM MODEL")
+
+history = model.fit(
+    x_train,
+    y_train,
+    epochs=10,
+    batch_size=64,
+    validation_split=0.2
+)
+
+test_loss, test_accuracy = model.evaluate(
+    x_test,
+    y_test,
+    verbose=0
+)
+
+print("\n==============================")
+print("LSTM TEST RESULTS")
+print("==============================")
+
+print("Test Loss     :", test_loss)
+print("Test Accuracy :", test_accuracy * 100, "%")
+
+predictions = model.predict(x_test, verbose=0)
+
+predicted_classes = np.argmax(predictions, axis=1)
+
+print("\nFirst 10 Test Predictions")
+print("--------------------------------")
+
+for i in range(10):
+
+    actual = y_test[i]
+    predicted = predicted_classes[i]
+
+    print("Actual:", actual, "| Predicted:", predicted)
+
+
+word_index = keras.datasets.reuters.get_word_index()
+
+def encode_text(text):
+
+    words = text.lower().split()
+    encoded = []
+
+    for word in words:
+
+        if word in word_index:
+
+            index = word_index[word] + 3
+
+            if index < num_words:
+                encoded.append(index)
+            else:
+                encoded.append(2)
+
+        else:
+            encoded.append(2)
+
+    encoded = keras.utils.pad_sequences(
+        [encoded],
+        maxlen=max_length,
+        padding="post",
+        truncating="post"
+    )
+
+    return encoded
+
+sample_texts = [
+
+    "oil prices increased because of higher demand",
+
+    "the company reported higher profits this quarter",
+
+    "government announced a new economic policy",
+
+    "stock markets rose after strong business results",
+
+    "the bank increased interest rates",
+
+    "wheat production increased this year",
+
+    "gold prices increased in international markets",
+
+    "crude oil production decreased",
+
+    "coffee exports increased significantly",
+
+    "the company announced a new acquisition"
+
+]
+
+print("\n========================================")
+print("CUSTOM TEXT CLASSIFICATION - LSTM")
+print("========================================")
+
+for text in sample_texts:
+
+    sample = encode_text(text)
+
+    prediction = model.predict(
+        sample,
+        verbose=0
+    )
+
+    predicted_class = np.argmax(prediction, axis=1)[0]
+
+    confidence = np.max(prediction) * 100
+
+    print("\nInput:")
+    print(text)
+
+    print("Predicted Class:", predicted_class)
+
+    print("Confidence: {:.2f}%".format(confidence))
+
+
+print("\n========================================")
+print("ALL 46 REUTERS CLASS INDICES")
+print("========================================")
+
+for i in range(46):
+    print(i, ": Reuters Class", i)
+
+
+plt.figure(figsize=(8, 5))
+
+plt.plot(
+    history.history["accuracy"],
+    label="Training Accuracy"
+)
+
+plt.plot(
+    history.history["val_accuracy"],
+    label="Validation Accuracy"
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Accuracy")
+plt.title("LSTM Training and Validation Accuracy")
+
+plt.legend()
+plt.grid()
+plt.show()
+plt.figure(figsize=(8, 5))
+
+plt.plot(
+    history.history["loss"],
+    label="Training Loss"
+)
+
+plt.plot(
+    history.history["val_loss"],
+    label="Validation Loss"
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.title("LSTM Training and Validation Loss")
+
+plt.legend()
+plt.grid()
+plt.show()
+
+print("\n========================================")
+print("EXPERIMENT COMPLETED SUCCESSFULLY!")
+print("RNN USING LSTM IMPLEMENTED")
+print("========================================")
+
+## 5b)To design and implement a RNN(Recurrent Neural Network) by using GRU layer for Multiclass Classification on text data.
+
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+import numpy as np
+import matplotlib.pyplot as plt
+
+num_words = 10000
+max_length = 200
+
+(x_train, y_train), (x_test, y_test) = keras.datasets.reuters.load_data(
+    num_words=num_words
+)
+
+print("Training samples:", len(x_train))
+print("Testing samples :", len(x_test))
+print("Number of classes:", 46)
+
+# Check labels
+print("Minimum label:", np.min(y_train))
+print("Maximum label:", np.max(y_train))
+
+
+y_train = np.array(y_train, dtype="int32")
+y_test = np.array(y_test, dtype="int32")
+
+
+x_train = keras.utils.pad_sequences(
+    x_train,
+    maxlen=max_length,
+    padding="post",
+    truncating="post"
+)
+
+x_test = keras.utils.pad_sequences(
+    x_test,
+    maxlen=max_length,
+    padding="post",
+    truncating="post"
+)
+
+print("x_train shape:", x_train.shape)
+print("y_train shape:", y_train.shape)
+
+
+model = keras.Sequential([
+
+    layers.Input(shape=(max_length,)),
+
+    layers.Embedding(
+        input_dim=num_words,
+        output_dim=128
+    ),
+
+    layers.GRU(128),
+
+    layers.Dropout(0.5),
+
+    layers.Dense(
+        64,
+        activation="relu"
+    ),
+
+    layers.Dense(
+        46,
+        activation="softmax"
+    )
+])
+
+
+model.summary()
+
+model.compile(
+    optimizer="adam",
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"]
+)
+
+print("\nStarting training...\n")
+
+history = model.fit(
+    x_train,
+    y_train,
+    epochs=20,
+    batch_size=64,
+    validation_split=0.2,
+    verbose=1
+)
+
+test_loss, test_accuracy = model.evaluate(
+    x_test,
+    y_test,
+    verbose=1
+)
+
+print("\n==============================")
+print("GRU TEST RESULTS")
+print("==============================")
+
+print("Test Loss:", test_loss)
+print("Test Accuracy:", test_accuracy)
+
+predictions = model.predict(
+    x_test,
+    verbose=0
+)
+
+predicted_classes = np.argmax(
+    predictions,
+    axis=1
+)
+
+print("\nFirst 10 Predictions")
+print("==============================")
+
+for i in range(10):
+
+    print(
+        "Actual:",
+        y_test[i],
+        " Predicted:",
+        predicted_classes[i]
+    )
+
+
+word_index = keras.datasets.reuters.get_word_index()
+
+def encode_text(text):
+
+    words = text.lower().split()
+
+    encoded = []
+
+    for word in words:
+
+        if word in word_index:
+
+            index = word_index[word] + 3
+
+            if index < num_words:
+                encoded.append(index)
+            else:
+                encoded.append(2)
+
+        else:
+            encoded.append(2)
+
+    encoded = keras.utils.pad_sequences(
+        [encoded],
+        maxlen=max_length,
+        padding="post",
+        truncating="post"
+    )
+
+    return encoded
+
+
+sample_texts = [
+
+    "oil prices increased because of higher demand",
+
+    "the company reported higher profits this quarter",
+
+    "government announced a new economic policy",
+
+    "gold prices increased in international markets",
+
+    "wheat production increased this year"
+
+]
+
+print("\n================================")
+print("CUSTOM TEXT PREDICTIONS")
+print("================================")
+
+for text in sample_texts:
+
+    sample = encode_text(text)
+
+    prediction = model.predict(
+        sample,
+        verbose=0
+    )
+
+    predicted_class = np.argmax(
+        prediction,
+        axis=1
+    )[0]
+
+    confidence = np.max(prediction) * 100
+
+    print("\nInput Text:")
+    print(text)
+
+    print("Predicted Class:", predicted_class)
+
+    print(
+        "Confidence: {:.2f}%".format(
+            confidence
+        )
+    )
+
+
+plt.figure(figsize=(8, 5))
+
+plt.plot(
+    history.history["accuracy"],
+    label="Training Accuracy"
+)
+
+plt.plot(
+    history.history["val_accuracy"],
+    label="Validation Accuracy"
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Accuracy")
+plt.title("GRU Training and Validation Accuracy")
+
+plt.legend()
+plt.grid()
+
+plt.show()
+
+plt.figure(figsize=(8, 5))
+
+plt.plot(
+    history.history["loss"],
+    label="Training Loss"
+)
+
+plt.plot(
+    history.history["val_loss"],
+    label="Validation Loss"
+)
+
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.title("GRU Training and Validation Loss")
+
+plt.legend()
+plt.grid()
+
+plt.show()
+
+print("\nGRU Experiment Completed Successfully!")
+
+
