@@ -463,7 +463,7 @@ print("Training samples:", len(x_train))
 print("Testing samples :", len(x_test))
 print("Number of classes:", 46)
 
-# Check labels
+
 print("Minimum label:", np.min(y_train))
 print("Maximum label:", np.max(y_train))
 
