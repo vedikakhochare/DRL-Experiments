@@ -1,7 +1,6 @@
 # DRL-Experiments
-# Exp 03 -  Explore Deep Learning Libraries
 
-# Step 1: Import Libraries
+# Exp 03 -  Explore Deep Learning Libraries
 import numpy as np
 import tensorflow as tf
 import keras
@@ -13,13 +12,11 @@ from keras.layers import Dense, Activation, Input
 print("DEEP LEARNING LIBRARIES EXPLORATION")
 print("-----------------------------------")
 
-# Step 2: Display Library Versions
 print("\nLibrary Versions:")
 print("TensorFlow:", tf.__version__)
 print("Keras:", keras.__version__)
 print("NumPy:", np.__version__)
 
-# Step 3: Explore Different Deep Learning Libraries
 print("\nAvailability of Deep Learning Libraries:")
 
 libraries = ["tensorflow", "theano", "lasagne",
@@ -29,15 +26,12 @@ for library in libraries:
     status = "Installed" if importlib.util.find_spec(library) else "Not Installed"
     print(library, ":", status)
 
-# Step 4: Explore TensorFlow
 print("\nTensorFlow Information:")
 print("Available Devices:", tf.config.list_physical_devices())
 
-# Step 5: Explore Keras
 print("\nKeras Information:")
 print("Keras Backend:", keras.backend.backend())
 
-# Step 6: Create Keras Sequential Model
 print("\nKERAS SEQUENTIAL MODEL")
 
 model = Sequential([
@@ -49,13 +43,11 @@ model = Sequential([
 
 model.summary()
 
-# Step 7: Display Model Configuration
 print("\nSequential Model Layers:")
 
 for layer in model.layers:
     print(layer.name, "-", layer.__class__.__name__)
 
-# Step 8: Create Keras Functional Model
 print("\nKERAS FUNCTIONAL MODEL")
 
 input_layer = Input(shape=(784,))
