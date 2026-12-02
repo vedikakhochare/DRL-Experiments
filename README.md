@@ -1,6 +1,6 @@
 # DRL-Experiments
 
-# Exp 03 -  Explore Deep Learning Libraries
+## Exp 03 -  Explore Deep Learning Libraries
 import numpy as np
 import tensorflow as tf
 import keras
@@ -61,7 +61,6 @@ functional_model = Model(
 
 functional_model.summary()
 
-# Step 9: Final Result
 print("\nExperiment Completed Successfully!")
 print("Deep Learning Libraries Explored.")
 print("Sequential and Functional Models Created.")
