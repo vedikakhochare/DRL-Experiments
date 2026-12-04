@@ -693,3 +693,152 @@ plt.show()
 print("\nGRU Experiment Completed Successfully!")
 
 
+# Exp 07 - MDP returns and discount factor, rewards 
+import numpy as np
+import matplotlib.pyplot as plt
+import keras
+print("Keras Version:", keras.__version__)
+
+rewards = [10, 5, 2, 8, 4]
+print("\nRewards received:")
+print(rewards)
+
+def calculate_return(rewards, gamma):
+"""
+Calculate discounted return.
+G = R1 + gamma*R2 + gamma^2*R3 + ...
+Parameters:
+rewards : list of rewards
+gamma : discount factor
+
+Returns:
+total discounted return
+"""
+total_return = 0
+for t, reward in enumerate(rewards):
+total_return += (gamma ** t) * reward
+return total_return
+
+undiscounted_return = calculate_return(rewards, 1.0)
+print("\n------------------------------------------")
+print("UNDISCOUNTED RETURN")
+print("------------------------------------------")
+print("Gamma = 1.0")
+print("Return =", undiscounted_return)
+
+gamma = 0.9
+discounted_return = calculate_return(rewards, gamma)
+print("\n------------------------------------------")
+print("DISCOUNTED RETURN")
+print("------------------------------------------")
+print("Gamma =", gamma)
+print("Return =", round(discounted_return, 4))
+
+
+print("\n------------------------------------------")
+print("STEP-BY-STEP CALCULATION")
+print("------------------------------------------")
+total = 0
+for t, reward in enumerate(rewards):
+discounted_reward = (gamma ** t) * reward
+print(
+"Time =", t,
+"| Reward =", reward,
+"| Discounted Reward =", round(discounted_reward, 4)
+)
+total += discounted_reward
+print("\nTotal Discounted Return =", round(total, 4))
+
+gammas = [0, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99, 1.0]
+returns = []
+print("\n------------------------------------------")
+print("EFFECT OF DISCOUNT FACTOR")
+print("------------------------------------------")
+print("Gamma\t\tReturn")
+print("------------------------------------------")
+for gamma in gammas:
+G = calculate_return(rewards, gamma)
+
+returns.append(G)
+print(f"{gamma:.2f}\t\t{G:.4f}")
+
+print("\n------------------------------------------")
+print("RESULT TABLE")
+print("------------------------------------------")
+print("+----------------+----------------+")
+print("| Discount Factor| Return |")
+print("+----------------+----------------+")
+for gamma, G in zip(gammas, returns):
+print(f"| {gamma:<14.2f} | {G:<14.4f} |")
+print("+----------------+----------------+")
+
+plt.figure(figsize=(8, 5))
+plt.plot(
+gammas,
+returns,
+marker='o',
+linestyle='-',
+color='blue',
+linewidth=2,
+markersize=7
+)
+plt.xlabel("Discount Factor (γ)")
+plt.ylabel("Return")
+
+plt.title("Effect of Discount Factor on Return")
+plt.grid(True)
+plt.show()
+
+time_steps = np.arange(len(rewards))
+plt.figure(figsize=(8, 5))
+plt.bar(
+time_steps,
+rewards,
+color='orange'
+)
+plt.xlabel("Time Step")
+plt.ylabel("Reward")
+plt.title("Reward Sequence")
+plt.xticks(time_steps)
+plt.grid(axis='y')
+plt.show()
+
+# ------------------------------------------------------------
+# 11. COMPARE SHORT-TERM AND LONG-TERM DECISION MAKING
+# ------------------------------------------------------------
+print("\n------------------------------------------")
+print("INTERPRETATION")
+print("------------------------------------------")
+print("Gamma = 0:")
+print("Only the immediate reward is considered.")
+
+print("\nGamma = 0.5:")
+print("Future rewards are considered but have less importance.")
+print("\nGamma = 0.9:")
+print("Future rewards have significant importance.")
+print("\nGamma = 1:")
+print("All rewards are considered equally without discounting.")
+
+# ------------------------------------------------------------
+# 12. FINAL RESULT
+# ------------------------------------------------------------
+print("\n==========================================")
+print("FINAL RESULT")
+print("==========================================")
+print("Rewards:", rewards)
+print(
+"Undiscounted Return (Gamma = 1):",
+round(undiscounted_return, 4)
+)
+print(
+"Discounted Return (Gamma = 0.9):",
+round(discounted_return, 4)
+)
+print("\nObservation:")
+print(
+"As the discount factor increases, "
+"future rewards receive greater importance."
+)
+print("\nExperiment completed successfully.")
+
+
