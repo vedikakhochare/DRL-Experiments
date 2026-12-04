@@ -692,6 +692,154 @@ plt.show()
 
 print("\nGRU Experiment Completed Successfully!")
 
+# Exp 06: MULTI-ARMED BANDIT USING EPSILON-GREEDY AGENT
+import numpy as np
+import matplotlib.pyplot as plt
+
+print("Libraries Imported Successfully!")
+
+true_rewards = [0.1, 0.3, 0.5, 0.7, 0.9]
+
+n_arms = len(true_rewards)
+n_steps = 1000
+n_runs = 100
+
+print("\nNumber of Arms:", n_arms)
+print("Reward Probabilities:", true_rewards)
+
+
+def epsilon_greedy(epsilon):
+
+    avg_rewards = np.zeros(n_steps)
+    optimal_actions = np.zeros(n_steps)
+    cumulative_regret = np.zeros(n_steps)
+
+    optimal_arm = np.argmax(true_rewards)
+
+    for run in range(n_runs):
+
+        Q = np.zeros(n_arms)
+        counts = np.zeros(n_arms)
+
+        total_reward = 0
+        regret = 0
+
+        for step in range(n_steps):
+
+            if np.random.rand() < epsilon:
+                action = np.random.randint(n_arms)
+
+            else:
+                action = np.argmax(Q)
+
+            reward = np.random.binomial(
+                1, true_rewards[action]
+            )
+
+            counts[action] += 1
+
+            Q[action] += (reward - Q[action]) / counts[action]
+
+            total_reward += reward
+            avg_rewards[step] += reward
+
+            if action == optimal_arm:
+                optimal_actions[step] += 1
+
+            regret += max(true_rewards) - true_rewards[action]
+            cumulative_regret[step] += regret
+
+    avg_rewards /= n_runs
+    optimal_actions = (optimal_actions / n_runs) * 100
+    cumulative_regret /= n_runs
+
+    return avg_rewards, optimal_actions, cumulative_regret
+
+
+epsilons = [0, 0.01, 0.1, 0.2]
+
+results = {}
+
+for epsilon in epsilons:
+
+    results[epsilon] = epsilon_greedy(epsilon)
+
+    print("\nEpsilon:", epsilon)
+    print("Average Reward:", np.mean(results[epsilon][0]))
+    print("Optimal Action Percentage:",
+          np.mean(results[epsilon][1]))
+    print("Final Cumulative Regret:",
+          results[epsilon][2][-1])
+
+
+plt.figure(figsize=(10, 5))
+
+for epsilon in epsilons:
+
+    plt.plot(
+        np.cumsum(results[epsilon][0]),
+        label="Epsilon = " + str(epsilon)
+    )
+
+plt.xlabel("Steps")
+plt.ylabel("Cumulative Reward")
+plt.title("Epsilon-Greedy: Cumulative Rewards")
+plt.legend()
+plt.grid()
+plt.show()
+
+
+plt.figure(figsize=(10, 5))
+
+for epsilon in epsilons:
+
+    plt.plot(
+        results[epsilon][1],
+        label="Epsilon = " + str(epsilon)
+    )
+
+plt.xlabel("Steps")
+plt.ylabel("Optimal Action (%)")
+plt.title("Optimal Action Selection Percentage")
+plt.legend()
+plt.grid()
+plt.show()
+
+
+plt.figure(figsize=(10, 5))
+
+for epsilon in epsilons:
+
+    plt.plot(
+        results[epsilon][2],
+        label="Epsilon = " + str(epsilon)
+    )
+
+plt.xlabel("Steps")
+plt.ylabel("Cumulative Regret")
+plt.title("Epsilon-Greedy: Cumulative Regret")
+plt.legend()
+plt.grid()
+plt.show()
+
+
+print("\n========== PERFORMANCE COMPARISON ==========")
+
+print("Epsilon | Average Reward | Optimal Action (%)")
+
+for epsilon in epsilons:
+
+    avg_reward = np.mean(results[epsilon][0])
+    optimal_percentage = np.mean(results[epsilon][1])
+
+    print(
+        epsilon, " | ",
+        round(avg_reward, 4), " | ",
+        round(optimal_percentage, 2)
+    )
+
+print("\nExperiment Completed Successfully!")
+
 
 # Exp 07 - MDP returns and discount factor, rewards 
 import numpy as np
@@ -803,9 +951,6 @@ plt.xticks(time_steps)
 plt.grid(axis='y')
 plt.show()
 
-# ------------------------------------------------------------
-# 11. COMPARE SHORT-TERM AND LONG-TERM DECISION MAKING
-# ------------------------------------------------------------
 print("\n------------------------------------------")
 print("INTERPRETATION")
 print("------------------------------------------")
@@ -819,9 +964,6 @@ print("Future rewards have significant importance.")
 print("\nGamma = 1:")
 print("All rewards are considered equally without discounting.")
 
-# ------------------------------------------------------------
-# 12. FINAL RESULT
-# ------------------------------------------------------------
 print("\n==========================================")
 print("FINAL RESULT")
 print("==========================================")
@@ -841,4 +983,178 @@ print(
 )
 print("\nExperiment completed successfully.")
 
+# Exp 08 - MDP value policy and iteration
 
+import numpy as np
+
+states = [(r, c) for r in range(3) for c in range(3)]
+actions = ['UP', 'DOWN', 'LEFT', 'RIGHT']
+terminal_states = {(2, 2)}
+
+def get_transitions(state, action):
+    if state in terminal_states:
+        return [(1.0, state, 0)]
+
+    r, c = state
+
+    if action == 'UP':
+        next_state = (max(r-1, 0), c)
+    elif action == 'DOWN':
+        next_state = (min(r+1, 2), c)
+    elif action == 'LEFT':
+        next_state = (r, max(c-1, 0))
+    else:
+        next_state = (r, min(c+1, 2))
+
+    reward = 10 if next_state == (2, 2) else -1
+
+    return [(1.0, next_state, reward)]
+
+
+gamma = 0.9
+theta = 1e-6
+V = {state: 0.0 for state in states}
+policy = {state: np.random.choice(actions) for state in states}
+
+
+def value_iteration(V, theta, gamma):
+    iteration = 0
+
+    while True:
+        delta = 0
+        new_V = V.copy()
+
+        for state in states:
+            if state in terminal_states:
+                continue
+
+            values = []
+
+            for action in actions:
+                value = sum(
+                    prob * (reward + gamma * V[next_state])
+                    for prob, next_state, reward in get_transitions(state, action)
+                )
+                values.append(value)
+
+            new_V[state] = max(values)
+            delta = max(delta, abs(V[state] - new_V[state]))
+
+        V = new_V
+        iteration += 1
+
+        if delta < theta:
+            print("Value Iteration converged in", iteration, "cycles.")
+            break
+
+    return V
+
+
+def extract_policy(V, gamma):
+    optimal_policy = {}
+
+    for state in states:
+        if state in terminal_states:
+            optimal_policy[state] = "GOAL"
+            continue
+
+        values = {}
+
+        for action in actions:
+            values[action] = sum(
+                prob * (reward + gamma * V[next_state])
+                for prob, next_state, reward in get_transitions(state, action)
+            )
+
+        optimal_policy[state] = max(values, key=values.get)
+
+    return optimal_policy
+
+
+def policy_evaluation(policy, V, theta, gamma):
+    while True:
+        delta = 0
+        new_V = V.copy()
+
+        for state in states:
+            if state in terminal_states:
+                continue
+
+            action = policy[state]
+
+            value = sum(
+                prob * (reward + gamma * V[next_state])
+                for prob, next_state, reward in get_transitions(state, action)
+            )
+
+            new_V[state] = value
+            delta = max(delta, abs(V[state] - value))
+
+        V = new_V
+
+        if delta < theta:
+            break
+
+    return V
+
+
+def policy_iteration(policy, V, theta, gamma):
+    iteration = 0
+
+    while True:
+        V = policy_evaluation(policy, V, theta, gamma)
+        policy_stable = True
+
+        for state in states:
+            if state in terminal_states:
+                continue
+
+            old_action = policy[state]
+
+            values = {}
+
+            for action in actions:
+                values[action] = sum(
+                    prob * (reward + gamma * V[next_state])
+                    for prob, next_state, reward in get_transitions(state, action)
+                )
+
+            policy[state] = max(values, key=values.get)
+
+            if old_action != policy[state]:
+                policy_stable = False
+
+        iteration += 1
+
+        if policy_stable:
+            print("Policy Iteration converged in", iteration, "cycles.")
+            break
+
+    return policy, V
+
+
+optimal_V = value_iteration(V.copy(), theta, gamma)
+best_policy = extract_policy(optimal_V, gamma)
+
+print("\nOptimal Values using Value Iteration:")
+for state in states:
+    print(state, ":", round(optimal_V[state], 2))
+
+print("\nOptimal Policy using Value Iteration:")
+for state in states:
+    print(state, ":", best_policy[state])
+
+
+optimal_policy_pi, optimal_V_pi = policy_iteration(
+    policy.copy(), V.copy(), theta, gamma
+)
+
+print("\nOptimal Policy using Policy Iteration:")
+for state in states:
+    print(state, ":", optimal_policy_pi[state])
+
+print("\nOptimal Values using Policy Iteration:")
+for state in states:
+    print(state, ":", round(optimal_V_pi[state], 2))
+
+print("\nExperiment Completed Successfully!")
